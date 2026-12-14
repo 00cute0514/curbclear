@@ -1,0 +1,27 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "curbclear_navigator",
+      "front_man": "curbclear_navigator",
+      "aliases": [
+        "curbclear_navigator",
+        "curbclear"
+      ],
+      "url": "curbclear_navigator"
+    }
+  ],
+  "imports": [
+    {
+      "alias": "venue_access_desk",
+      "url": "./peers/venue-desk/venue_access_desk"
+    },
+    {
+      "alias": "transit_lift_desk",
+      "url": "./peers/transit-desk/transit_lift_desk"
+    }
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

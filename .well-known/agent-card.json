@@ -1,0 +1,30 @@
+{
+  "name": "CurbClear Urban Accessibility Navigator",
+  "description": "Open Agentic Web (MVP Profile 0.3) privacy-preserving multi-agent step-free route & venue accessibility workbench.",
+  "version": "1.0.0",
+  "protocol": "open-agentic-web/mvp-0.3",
+  "provider": {
+    "organization": "Team NoA"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true,
+    "browserNativeExecution": true,
+    "slyDataDenyByDefault": true,
+    "nsdeployActionBridge": "./bridge/action-bridge.html"
+  },
+  "skills": [
+    {
+      "id": "evaluate_accessibility_constraints",
+      "name": "Evaluate Urban Accessibility Routes",
+      "description": "Runs deterministic ADA/ISO/BF barrier and ramp-energy physics on San Francisco, Seoul, and London corridors."
+    },
+    {
+      "id": "list_corridors",
+      "name": "List Audited Corridors",
+      "description": "Returns public corridor metadata and accessibility reference standards."
+    }
+  ],
+  "oawManifest": "./agent-manifest.json"
+}

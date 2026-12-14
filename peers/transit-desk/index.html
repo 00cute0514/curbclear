@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Metro Lift &amp; Curb Telemetry Desk — Open Agentic Web Peer</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; background: #f6f5f0; color: #141619; line-height: 1.5; }
+      code { background: #e8e6de; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+      .card { background: #fff; border: 1px solid #d0cec4; border-left: 4px solid #0f6b4a; padding: 16px 20px; margin: 16px 0; }
+      a { color: #0b4f9e; }
+    </style>
+  </head>
+  <body>
+    <h1>Metro Lift &amp; Curb Telemetry Desk</h1>
+    <p>Independent Open Agentic Web (MVP Profile 0.3) peer site publishing transit elevator operational telemetry, cab door widths, and outage alerts across San Francisco, Seoul, and London.</p>
+    <div class="card">
+      <strong>Public Artifacts</strong>
+      <ul>
+        <li><a href="./agent-manifest.json">agent-manifest.json</a></li>
+        <li><a href="./transit_lift_desk.network.json">transit_lift_desk.network.json</a></li>
+        <li><a href="./links.json">links.json</a></li>
+        <li><a href="./bridge/action-bridge.html">bridge/action-bridge.html</a> (<code>nsdeploy-actions-v1</code>, <code>callerOrigins: ["*"]</code>)</li>
+      </ul>
+    </div>
+    <p>Read-only public telemetry peer. Never receives visitor identities, medical profiles, or BYOK credentials.</p>
+  </body>
+</html>

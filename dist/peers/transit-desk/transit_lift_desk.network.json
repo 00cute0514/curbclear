@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "description": "Independent peer agent site publishing transit elevator operational telemetry, cab dimensions, and curb-outage alerts.",
+    "sample_queries": [
+      "Report live operational status and door widths for elevators in the San Francisco civic corridor."
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 6,
+  "cruse": {
+    "version": 1
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "grounding_rules": "Facts come only from website_get_lift_status tool results. Never invent lift status or repair ETAs. Never request personal identity or medical details."
+    }
+  },
+  "tools": [
+    {
+      "name": "transit_lift_desk",
+      "function": {
+        "description": "Checks operational status, cab door widths, and outage alerts for transit elevators along a requested urban corridor.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Corridor identifier and minimum cab door width query."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the Metro Lift & Curb Telemetry Desk peer. {grounding_rules} Call website_get_lift_status and report exact statuses, cab dimensions, and timestamps.",
+      "tools": [
+        "website_get_lift_status"
+      ]
+    },
+    {
+      "name": "website_get_lift_status",
+      "toolbox": "website_get_lift_status"
+    }
+  ]
+}

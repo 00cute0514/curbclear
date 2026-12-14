@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "transit_lift_desk",
+      "front_man": "transit_lift_desk",
+      "aliases": [
+        "transit_lift_desk"
+      ],
+      "url": "transit_lift_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

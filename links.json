@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "curbclear_navigator": {
+      "/peers/venue-desk/venue_access_desk": "./peers/venue-desk/venue_access_desk",
+      "/peers/transit-desk/transit_lift_desk": "./peers/transit-desk/transit_lift_desk"
+    }
+  }
+}

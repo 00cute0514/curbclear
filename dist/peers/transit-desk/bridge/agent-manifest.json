@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "transit_lift_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

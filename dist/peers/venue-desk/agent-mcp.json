@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "venue_access_desk",
+  "front_man": "venue_access_desk",
+  "available": false,
+  "reason": "Static peer bundle; call shared read-only actions via bridge/action-bridge.html."
+}

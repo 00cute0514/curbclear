@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CurbClear — Open Agentic Web Urban Accessibility Workbench</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./sdk/curbclear-badge.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-group">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="4" fill="#0b4f9e"/>
+          <path d="M6 23 L14 23 L26 11" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="11" cy="11" r="3" fill="#8ce0bf"/>
+        </svg>
+        <h1 class="brand-title">CurbClear</h1>
+        <span class="brand-tag">OAW MVP 0.3 · ZERO-KEY READY</span>
+      </div>
+
+      <div class="topbar-controls">
+        <select id="corridorSelect" class="corridor-select" aria-label="Select urban corridor">
+          <option value="sf_civic_soma">San Francisco: Embarcadero -> SFMOMA</option>
+          <option value="seoul_gwanghwamun">Seoul: Gwanghwamun -> Cheonggye</option>
+          <option value="london_southbank">London: Waterloo -> Tate Modern</option>
+        </select>
+        <span id="inferencePill" class="status-pill">Zero-Key Local Engine</span>
+        <button id="btnConformanceLab" class="btn" type="button">§6 Conformance Lab</button>
+        <button id="btnByokSettings" class="btn" type="button">Inference &amp; BYOK</button>
+      </div>
+    </header>
+
+    <main class="workbench">
+      <!-- LEFT RAIL: Private sly_data Vault + Multi-Agent Graph + Action Controls -->
+      <aside class="rail">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Private Mobility Vault</h2>
+            <span class="badge badge-pass">SLY_DATA · LOCAL</span>
+          </div>
+          <div class="panel-body">
+            <div class="vault-note">
+              Sealed in browser memory. <strong>0 bytes</strong> of personal notes, device profile, or API keys ever reach peer sites.
+            </div>
+            <div class="preset-grid" id="presetGrid">
+              <button type="button" class="preset-btn active" data-preset="power_chair">Power Chair</button>
+              <button type="button" class="preset-btn" data-preset="manual_chair">Manual Chair</button>
+              <button type="button" class="preset-btn" data-preset="double_stroller">Double Stroller</button>
+              <button type="button" class="preset-btn" data-preset="sensory_calm">Sensory Calm</button>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head"><span>Min Door Clearance</span><span class="val" id="valDoor">780 mm</span></div>
+              <input id="slDoor" type="range" min="680" max="1150" step="10" value="780">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Max Ramp Grade</span><span class="val" id="valGrade">5.8%</span></div>
+              <input id="slGrade" type="range" min="2.5" max="9.0" step="0.1" value="5.8">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Battery State of Charge</span><span class="val" id="valSoc">62%</span></div>
+              <input id="slSoc" type="range" min="25" max="100" step="1" value="62">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Max Curb Lip Step</span><span class="val" id="valStep">15 mm</span></div>
+              <input id="slStep" type="range" min="5" max="45" step="1" value="15">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Sensory Noise Ceiling</span><span class="val" id="valNoise">74 dB</span></div>
+              <input id="slNoise" type="range" min="55" max="85" step="1" value="74">
+            </div>
+
+            <div class="private-lock-box" id="privateVaultBox">
+              <strong>SEALED LOCAL NOTE:</strong><br>
+              <span id="sealedNoteText">Spinal cord T6 - avoid jarring curb impacts</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Agent Topology (4 + 2 Peers)</h2>
+            <span class="badge badge-cobalt">NEURO SAN</span>
+          </div>
+          <div class="panel-body">
+            <div class="agent-list" id="agentList">
+              <div class="agent-item active" data-agent="curbclear_navigator">
+                <div><span class="agent-name">curbclear_navigator</span><span class="agent-role">Front orchestrator</span></div>
+                <span class="badge badge-cobalt">FRONT</span>
+              </div>
+              <div class="agent-item" data-agent="barrier_auditor">
+                <div><span class="agent-name">barrier_auditor</span><span class="agent-role">ADA / ISO / BF clearance</span></div>
+                <span class="badge badge-neutral">LOCAL</span>
+              </div>
+              <div class="agent-item" data-agent="energy_budgeter">
+                <div><span class="agent-name">energy_budgeter</span><span class="agent-role">Worker ramp physics &amp; lifts</span></div>
+                <span class="badge badge-neutral">WORKER</span>
+              </div>
+              <div class="agent-item" data-agent="evidence_sealer">
+                <div><span class="agent-name">evidence_sealer</span><span class="agent-role">ECDSA P-256 pass signer</span></div>
+                <span class="badge badge-neutral">CONFIRM</span>
+              </div>
+              <div class="agent-item peer" id="peerVenueRow" data-agent="venue_access_desk">
+                <div><span class="agent-name">venue_access_desk</span><span class="agent-role">Peer bridge: door/ramp specs</span></div>
+                <span class="badge badge-caution" id="peerVenueBadge">STANDBY</span>
+              </div>
+              <div class="agent-item peer" id="peerTransitRow" data-agent="transit_lift_desk">
+                <div><span class="agent-name">transit_lift_desk</span><span class="agent-role">Peer bridge: live lift status</span></div>
+                <span class="badge badge-caution" id="peerTransitBadge">STANDBY</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Live Protocol Controls</h2>
+            <span class="badge badge-neutral" id="planVerBadge">PLAN v1</span>
+          </div>
+          <div class="panel-body action-stack">
+            <button id="btnRunAudit" class="btn btn-primary btn-block" type="button">Run Multi-Agent Peer Audit</button>
+            <button id="btnLiftOutage" class="btn btn-amber btn-block" type="button">Inject Primary Lift Outage</button>
+            <button id="btnRoguePeer" class="btn btn-danger btn-block" type="button">Test Rogue Peer Injection</button>
+            <button id="btnSealPass" class="btn btn-emerald btn-block" type="button">Seal Mobility Pass (Confirm)</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER CANVAS: KPIs + Interactive Corridor SVG + Physics Chart + Route Table + Ask Bar -->
+      <section class="canvas-col">
+        <div class="kpi-strip">
+          <div class="kpi-card emerald" id="kpiRecCard">
+            <div class="kpi-label">Recommended Route</div>
+            <div class="kpi-value" id="kpiVerdict">PASS</div>
+            <div class="kpi-sub" id="kpiRouteName">Computing in Worker...</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Peak Grade / Max Step</div>
+            <div class="kpi-value" id="kpiGrade">--%</div>
+            <div class="kpi-sub" id="kpiStep">Worker SRI verified</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Arrival Battery Reserve</div>
+            <div class="kpi-value" id="kpiBattery">--%</div>
+            <div class="kpi-sub" id="kpiEnergy">Ramp + rolling physics</div>
+          </div>
+          <div class="kpi-card emerald">
+            <div class="kpi-label">sly_data Egress Audit</div>
+            <div class="kpi-value" id="kpiLeaked">0 B</div>
+            <div class="kpi-sub" id="kpiSlySub">Deny-by-default verified</div>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Interactive Step-Free Corridor &amp; Ramp Physics</h2>
+            <span class="badge badge-pass" id="workerSriBadge">WORKER SHA-384 PENDING</span>
+          </div>
+          <div class="panel-body">
+            <div id="liveBanner" class="status-banner">
+              <span id="liveBannerText">Local SRI-verified physics ready. Click "Run Multi-Agent Peer Audit" to verify venues and lifts via Consent Cards + nsdeploy-actions-v1 bridges.</span>
+              <span class="mono" id="bannerMetric" style="font-weight:600; font-size:11px; white-space:nowrap;">3 ROUTES</span>
+            </div>
+
+            <div id="rogueAlertMount"></div>
+
+            <svg id="corridorSvg" class="svg-frame" role="img" aria-label="Interactive step-free corridor topology map"></svg>
+            <div style="height:10px;"></div>
+            <svg id="physicsSvg" class="svg-frame" role="img" aria-label="Ramp grade and battery reserve physics profile"></svg>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Pareto Route Audit &amp; Verified Stop Measurements</h2>
+            <span class="badge badge-neutral" id="selectedRouteLabel">Click a route row to inspect</span>
+          </div>
+          <div class="panel-body">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Candidate Route</th>
+                  <th>Verdict</th>
+                  <th>Score</th>
+                  <th>Peak Grade</th>
+                  <th>Min Door</th>
+                  <th>Arrival SOC</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="routeTableBody"></tbody>
+            </table>
+            <ul id="selectedRouteFlags" class="flag-list"></ul>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Ask CurbClear Agent Network</h2>
+            <span class="badge badge-cobalt" id="askModeBadge">ZERO-KEY / BYOK</span>
+          </div>
+          <div class="panel-body">
+            <form id="askForm" class="ask-form">
+              <input id="askInput" class="ask-input" type="text" placeholder="Ask about slopes, lift outages, quiet stops, or sealing a route pass..." autocomplete="off">
+              <button class="btn btn-primary" type="submit">Send</button>
+            </form>
+            <div class="chip-row" id="sampleChips">
+              <button type="button" class="chip" data-query="Find the safest step-free route matching my local mobility constraints.">Safest step-free route</button>
+              <button type="button" class="chip" data-query="What happens if the primary transit lift fails? Re-plan without lift dependency.">Simulate lift outage</button>
+              <button type="button" class="chip" data-query="Switch to sensory calm profile and audit quiet stops under 64 dB.">Sensory calm <= 64 dB</button>
+              <button type="button" class="chip" data-query="Seal the safest route as a verifiable ECDSA Mobility Pass.">Seal Mobility Pass</button>
+            </div>
+            <div id="assistantOutput" class="assistant-output">Ready. Select a mobility preset or run a consent-gated multi-agent peer audit to inspect live grounded answers.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- RIGHT RAIL: Live Protocol Trace + Cryptographic Receipts + Public Artifacts & SDK -->
+      <aside class="rail">
+        <section class="panel">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="trace">Protocol Trace</button>
+            <button type="button" class="tab-btn" data-tab="receipts">Receipts (<span id="receiptCount">0</span>)</button>
+            <button type="button" class="tab-btn" data-tab="artifacts">Artifacts &amp; SDK</button>
+          </div>
+
+          <div id="tab-trace" class="tab-pane active">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="mono" style="font-size:11px; color:var(--ink-muted);" id="traceCounter">0 events</span>
+              <button id="btnClearTrace" class="btn btn-sm" type="button">Clear</button>
+            </div>
+            <div id="traceList" class="trace-list"></div>
+          </div>
+
+          <div id="tab-receipts" class="tab-pane">
+            <p style="margin:0 0 10px; font-size:12px; color:var(--ink-muted);">
+              Every sealed Mobility Pass is signed in-browser with Web Crypto <strong>ECDSA P-256</strong> and chained with <strong>SHA-256</strong>. Use the 1-byte tamper test to prove fail-closed integrity.
+            </p>
+            <div id="receiptsMount">
+              <div class="vault-note">No Mobility Pass sealed yet. Click <strong>Seal Mobility Pass (Confirm)</strong> in the left panel to issue a signed receipt.</div>
+            </div>
+          </div>
+
+          <div id="tab-artifacts" class="tab-pane">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+              <button type="button" class="btn btn-sm art-btn" data-art="./agent-manifest.json">manifest</button>
+              <button type="button" class="btn btn-sm art-btn" data-art="./curbclear_navigator.network.json">network.json</button>
+              <button type="button" class="btn btn-sm art-btn" data-art="./links.json">links.json</button>
+              <button type="button" class="btn btn-sm art-btn" data-art="./.well-known/agent-card.json">A2A card</button>
+            </div>
+            <pre id="artifactViewer" class="code-box">Loading agent-manifest.json...</pre>
+
+            <h3 style="font-size:11.5px; text-transform:uppercase; margin:12px 0 6px; letter-spacing:0.04em;">Reusable Community Component</h3>
+            <curbclear-badge
+              id="liveBadgeDemo"
+              venue="SFMOMA Howard Street Entry"
+              door-mm="1140"
+              grade-pct="2.5"
+              turn-mm="1700"
+              noise-db="54"
+              verified="2026-12-08"
+              manifest-url="./peers/venue-desk/agent-manifest.json"
+            ></curbclear-badge>
+            <pre class="code-box" style="margin-top:8px; max-height:110px;">&lt;script type="module" src="./sdk/curbclear-badge.js"&gt;&lt;/script&gt;
+&lt;curbclear-badge venue="SFMOMA Howard Entry"
+  door-mm="1140" grade-pct="2.5" turn-mm="1700"
+  noise-db="54" verified="2026-12-08"&gt;&lt;/curbclear-badge&gt;</pre>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- MODAL 1: OAW §3.2 / §5 Peer Consent Card -->
+    <dialog id="consentDialog" class="modal">
+      <div class="modal-head">
+        <h2 id="consentHeading" tabindex="-1">Peer Origin Consent Card (OAW §3.2)</h2>
+        <span class="badge badge-caution">USER APPROVAL REQUIRED</span>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:12.5px;">An internal agent wants to load a peer network locally in your browser and invoke its read-only Action Bridge:</p>
+        <div class="kv-line"><span class="k">Peer Network</span><span class="v" id="cdPeerName">--</span></div>
+        <div class="kv-line"><span class="k">Destination Origin</span><span class="v" id="cdOrigin">--</span></div>
+        <div class="kv-line"><span class="k">Outbound Payload (&lt;=140 chars)</span><span class="v" id="cdLength">0/140</span></div>
+        <pre id="cdPreview" class="code-box" style="margin:8px 0; max-height:90px;"></pre>
+        <div class="vault-note" style="margin-bottom:0;">
+          <strong>sly_data Protection:</strong> <span id="cdBlockedKeys">--</span> withheld (0 bytes sent). Your BYOK key never leaves your chosen LLM router.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="cdDecline" class="btn" type="button">Decline</button>
+        <button id="cdApprove" class="btn btn-primary" type="button">Approve Peer Call</button>
+      </div>
+    </dialog>
+
+    <!-- MODAL 2: OAW §3.1 / §5 Runtime-Owned Irreversible Write Confirmation -->
+    <dialog id="confirmDialog" class="modal">
+      <div class="modal-head">
+        <h2 id="confirmHeading" tabindex="-1">Confirm Irreversible Action (OAW §5)</h2>
+        <span class="badge badge-cobalt">RUNTIME-OWNED GATE</span>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:12.5px;">Verify the exact arguments bound to this cryptographic Mobility Pass before signing:</p>
+        <div class="kv-line"><span class="k">Action</span><span class="v">website_seal_mobility_pass</span></div>
+        <div class="kv-line"><span class="k">Origin</span><span class="v" id="cfOrigin">--</span></div>
+        <div class="kv-line"><span class="k">Optimistic Plan Version</span><span class="v" id="cfVersion">--</span></div>
+        <div class="kv-line"><span class="k">Selected Route</span><span class="v" id="cfRoute">--</span></div>
+        <div class="kv-line"><span class="k">Verdict / Peak Grade / Battery</span><span class="v" id="cfMetrics">--</span></div>
+        <div class="kv-line"><span class="k">sly_data Included in Receipt</span><span class="v" style="color:var(--emerald);">0 bytes (stripped)</span></div>
+      </div>
+      <div class="modal-foot">
+        <button id="cfCancel" class="btn" type="button">Cancel</button>
+        <button id="cfConfirm" class="btn btn-emerald" type="button">Sign &amp; Seal Pass</button>
+      </div>
+    </dialog>
+
+    <!-- MODAL 3: OAW §4 Pluggable Inference & BYOK Settings -->
+    <dialog id="byokDialog" class="modal">
+      <div class="modal-head">
+        <h2 tabindex="-1">Pluggable Inference &amp; BYOK Settings (OAW §4)</h2>
+        <span class="badge badge-pass">LOCAL STORAGE ONLY</span>
+      </div>
+      <div class="modal-body">
+        <div class="vault-note">
+          The agent graph is decoupled from inference. Use <strong>Zero-Key Local Engine</strong> at $0 cost, or bring your own key for Mozilla Otari, OpenRouter, OpenAI, or local Ollama. Keys never enter URLs, traces, or peer requests.
+        </div>
+        <div class="field-group">
+          <label for="byokProvider">Inference Provider</label>
+          <select id="byokProvider">
+            <option value="zero_key">Zero-Key Local Engine (Default, $0)</option>
+            <option value="otari_us">Mozilla Otari — US Gateway (api.otari.ai/api/v1)</option>
+            <option value="otari_eu">Mozilla Otari — EU Gateway (eu.api.otari.ai/api/v1)</option>
+            <option value="openrouter">OpenRouter (openrouter.ai/api/v1)</option>
+            <option value="openai">OpenAI (api.openai.com/api/v1)</option>
+            <option value="ollama">Local Ollama (localhost:11434/v1)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="byokBaseUrl">Router Base URL</label>
+          <input id="byokBaseUrl" type="text">
+        </div>
+        <div class="field-group">
+          <label for="byokModel">Model ID</label>
+          <input id="byokModel" type="text">
+        </div>
+        <div class="field-group">
+          <label for="byokKey">API Key (Optional — stored only in origin localStorage)</label>
+          <input id="byokKey" type="password" placeholder="Leave blank for Zero-Key Local Engine, or paste otk_ / sk-or- / sk-...">
+        </div>
+        <div id="byokError" style="color:var(--vermilion); font-size:12px; margin-top:4px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="byokDelete" class="btn btn-danger" type="button">Delete Setup</button>
+        <button id="byokClose" class="btn" type="button">Close</button>
+        <button id="byokSave" class="btn btn-primary" type="button">Save Settings</button>
+      </div>
+    </dialog>
+
+    <!-- MODAL 4: OAW MVP 0.3 §6 7-Check Conformance Lab -->
+    <dialog id="labDialog" class="modal">
+      <div class="modal-head">
+        <h2 tabindex="-1">OAW MVP Profile 0.3 — §6 Interoperability Lab</h2>
+        <span class="badge badge-cobalt" id="labSummaryBadge">READY</span>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:12px; color:var(--ink-muted);">
+          Runs all seven mandatory interoperability checks from Section 6 of the Worldwide Agentic Web MVP 0.3 specification directly in this browser tab.
+        </p>
+        <div id="labResultsMount">Click "Run All 7 Checks" to execute live verification.</div>
+      </div>
+      <div class="modal-foot">
+        <button id="labClose" class="btn" type="button">Close</button>
+        <button id="labRun" class="btn btn-primary" type="button">Run All 7 Checks</button>
+      </div>
+    </dialog>
+  </body>
+</html>

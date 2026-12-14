@@ -1,0 +1,69 @@
+{
+  "brand": "Metro Lift & Curb Telemetry Desk (CurbClear Peer)",
+  "networks": [
+    {
+      "name": "transit_lift_desk",
+      "front_man": "transit_lift_desk",
+      "hocon": "./transit_lift_desk.network.json",
+      "description": "Independent peer agent site publishing live transit elevator operational telemetry, cab dimensions, and curb-outage advisories over an nsdeploy-actions-v1 bridge.",
+      "tags": [
+        "open-agentic-web",
+        "transit-lifts",
+        "accessibility-peer"
+      ],
+      "sample_queries": [
+        "Report live operational status and door widths for elevators in the San Francisco civic corridor."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only transit lift telemetry peer; makes no outbound peer calls."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "transit_lift_desk",
+    "front_man": "transit_lift_desk",
+    "available": false,
+    "reason": "Static peer bundle; call shared read-only actions via bridge/action-bridge.html."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "transit_lift_desk",
+        "front_man": "transit_lift_desk",
+        "aliases": [
+          "transit_lift_desk"
+        ],
+        "url": "transit_lift_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_lift_status"
+    ]
+  }
+}

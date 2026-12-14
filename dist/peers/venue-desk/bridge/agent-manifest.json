@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "venue_access_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

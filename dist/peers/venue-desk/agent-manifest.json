@@ -1,0 +1,70 @@
+{
+  "brand": "Civic Venue Accessibility Desk (CurbClear Peer)",
+  "networks": [
+    {
+      "name": "venue_access_desk",
+      "front_man": "venue_access_desk",
+      "hocon": "./venue_access_desk.network.json",
+      "description": "Independent peer agent site publishing verified physical venue measurements (door widths, entry ramp grades, restroom turning circles, quiet rooms) over an nsdeploy-actions-v1 bridge.",
+      "tags": [
+        "open-agentic-web",
+        "accessibility-peer",
+        "venues"
+      ],
+      "sample_queries": [
+        "Which San Francisco venues have doorways wider than 820mm and quiet rooms?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only civic venue desk; makes no outbound peer calls."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "venue_access_desk",
+    "front_man": "venue_access_desk",
+    "available": false,
+    "reason": "Static peer bundle; call shared read-only actions via bridge/action-bridge.html."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "venue_access_desk",
+        "front_man": "venue_access_desk",
+        "aliases": [
+          "venue_access_desk"
+        ],
+        "url": "venue_access_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "query_venue_measurements",
+      "get_venue_spec"
+    ]
+  }
+}

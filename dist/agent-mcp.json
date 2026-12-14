@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "curbclear_navigator",
+  "front_man": "curbclear_navigator",
+  "available": false,
+  "reason": "Static browser-native bundle; callable by peer websites via the nsdeploy-actions-v1 Action Bridge."
+}

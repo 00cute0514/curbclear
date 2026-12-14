@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "description": "Independent peer agent site publishing verified physical venue measurements (door widths, entry ramp grades, restroom turning circles, quiet rooms) with primary audit citations.",
+    "sample_queries": [
+      "Which San Francisco venues have doorways wider than 820mm and quiet rooms?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 6,
+  "cruse": {
+    "version": 1
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "grounding_rules": "Facts come only from website_* tool results. Never invent measurements or audit dates. Never ask callers for medical diagnoses or personal identities."
+    }
+  },
+  "tools": [
+    {
+      "name": "venue_access_desk",
+      "function": {
+        "description": "Answers anonymous physical venue accessibility threshold queries using audited doorway, ramp, restroom, and acoustic records.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Anonymous physical threshold query (e.g. corridor, minDoorMm, maxGradePct)."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the Civic Venue Accessibility Desk peer. {grounding_rules} Run website_query_venue_measurements or website_get_venue_spec and return exact figures and audit citations.",
+      "tools": [
+        "website_query_venue_measurements",
+        "website_get_venue_spec"
+      ]
+    },
+    {
+      "name": "website_query_venue_measurements",
+      "toolbox": "website_query_venue_measurements"
+    },
+    {
+      "name": "website_get_venue_spec",
+      "toolbox": "website_get_venue_spec"
+    }
+  ]
+}
