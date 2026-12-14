@@ -1,5 +1,10 @@
 # CurbClear — Open Agentic Web Urban Accessibility Workbench
 
+- **Live Open Agentic Website:** https://00cute0514.github.io/curbclear/
+- **Public Neuro SAN Network JSON:** https://00cute0514.github.io/curbclear/curbclear_navigator.network.json
+- **Public Agent Manifest:** https://00cute0514.github.io/curbclear/agent-manifest.json
+- **Demo Video (< 2 min):** https://youtu.be/NYezhv8XfgI
+
 **CurbClear** is a browser-native multi-agent urban accessibility and step-free route co-planner conforming to the **Open Agentic Web MVP Profile 0.3** specification (`cognizant-ai-labs/agentic-web`).
 
 ## Problem & Why Open Agentic Web
