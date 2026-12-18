@@ -24,8 +24,8 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
-    "mock": false,
+    "base_url": "browser://mock",
+    "mock": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
@@ -85,7 +85,7 @@
   "deployment": {
     "mode": "static",
     "self_contained_runtime": true,
-    "browser_mock": false,
+    "browser_mock": true,
     "direct_byok": true,
     "zero_key_local_engine": true,
     "direct_mcp_requires_cors": true,
@@ -95,6 +95,11 @@
     "version": 1,
     "module": "./js/site-actions.js",
     "bridge": "./bridge/action-bridge.html",
+    "effects": {
+      "read": ["get_corridor_state", "get_mobility_presets"],
+      "write": ["set_mobility_preset", "inject_lift_outage"],
+      "irreversible": ["seal_mobility_pass"]
+    },
     "agentTools": [
       "get_corridor_state",
       "get_mobility_presets",

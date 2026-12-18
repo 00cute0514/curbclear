@@ -26,9 +26,13 @@
           <option value="seoul_gwanghwamun">Seoul: Gwanghwamun -> Cheonggye</option>
           <option value="london_southbank">London: Waterloo -> Tate Modern</option>
         </select>
-        <span id="inferencePill" class="status-pill">Zero-Key Local Engine</span>
+        <form id="keyForm" autocomplete="off">
+          <input id="quickKey" type="password" data-agent-check="key" aria-label="API key for Otari, OpenRouter or OpenAI" placeholder="API key (optional)" autocomplete="off" required>
+          <button class="btn" type="submit" data-agent-check="key-save">Use key</button>
+        </form>
+        <span id="inferencePill" class="status-pill" hidden></span>
         <button id="btnConformanceLab" class="btn" type="button">§6 Conformance Lab</button>
-        <button id="btnByokSettings" class="btn" type="button">Inference &amp; BYOK</button>
+        <button id="btnByokSettings" class="btn" type="button" aria-controls="byokDialog" aria-haspopup="dialog">Model settings</button>
       </div>
     </header>
 
@@ -203,8 +207,8 @@
           </div>
           <div class="panel-body">
             <form id="askForm" class="ask-form">
-              <input id="askInput" class="ask-input" type="text" placeholder="Ask about slopes, lift outages, quiet stops, or sealing a route pass..." autocomplete="off">
-              <button class="btn btn-primary" type="submit">Send</button>
+              <input id="askInput" data-agent-check="input" class="ask-input" type="text" placeholder="Ask about slopes, lift outages, quiet stops, or sealing a route pass..." autocomplete="off">
+              <button class="btn btn-primary" type="submit" data-agent-check="send">Send</button>
             </form>
             <div class="chip-row" id="sampleChips">
               <button type="button" class="chip" data-query="Find the safest step-free route matching my local mobility constraints.">Safest step-free route</button>
@@ -212,7 +216,7 @@
               <button type="button" class="chip" data-query="Switch to sensory calm profile and audit quiet stops under 64 dB.">Sensory calm <= 64 dB</button>
               <button type="button" class="chip" data-query="Seal the safest route as a verifiable ECDSA Mobility Pass.">Seal Mobility Pass</button>
             </div>
-            <div id="assistantOutput" class="assistant-output">Ready. Select a mobility preset or run a consent-gated multi-agent peer audit to inspect live grounded answers.</div>
+            <div id="assistantOutput" role="status" class="assistant-output">Ready. Select a mobility preset or run a consent-gated multi-agent peer audit to inspect live grounded answers.</div>
           </div>
         </section>
       </section>
@@ -319,11 +323,11 @@
     <dialog id="byokDialog" class="modal">
       <div class="modal-head">
         <h2 tabindex="-1">Pluggable Inference &amp; BYOK Settings (OAW §4)</h2>
-        <span class="badge badge-pass">LOCAL STORAGE ONLY</span>
+        <span class="badge badge-pass">THIS TAB ONLY</span>
       </div>
       <div class="modal-body">
         <div class="vault-note">
-          The agent graph is decoupled from inference. Use <strong>Zero-Key Local Engine</strong> at $0 cost, or bring your own key for Mozilla Otari, OpenRouter, OpenAI, or local Ollama. Keys never enter URLs, traces, or peer requests.
+          Use Zero-Key for the free local demo. With a key, your provider receives your question, route results and public tool data directly. Keep private details out of chat. Reload to forget the key.
         </div>
         <div class="field-group">
           <label for="byokProvider">Inference Provider</label>
@@ -332,21 +336,21 @@
             <option value="otari_us">Mozilla Otari — US Gateway (api.otari.ai/api/v1)</option>
             <option value="otari_eu">Mozilla Otari — EU Gateway (eu.api.otari.ai/api/v1)</option>
             <option value="openrouter">OpenRouter (openrouter.ai/api/v1)</option>
-            <option value="openai">OpenAI (api.openai.com/api/v1)</option>
+            <option value="openai">OpenAI (api.openai.com/v1)</option>
             <option value="ollama">Local Ollama (localhost:11434/v1)</option>
           </select>
         </div>
         <div class="field-group">
           <label for="byokBaseUrl">Router Base URL</label>
-          <input id="byokBaseUrl" type="text">
+          <input id="byokBaseUrl" type="text" readonly>
         </div>
         <div class="field-group">
           <label for="byokModel">Model ID</label>
           <input id="byokModel" type="text">
         </div>
         <div class="field-group">
-          <label for="byokKey">API Key (Optional — stored only in origin localStorage)</label>
-          <input id="byokKey" type="password" placeholder="Leave blank for Zero-Key Local Engine, or paste otk_ / sk-or- / sk-...">
+          <label for="byokKey">API Key (optional, held in memory)</label>
+          <input id="byokKey" type="password" autocomplete="off" spellcheck="false" placeholder="Otari, OpenRouter or OpenAI key">
         </div>
         <div id="byokError" style="color:var(--vermilion); font-size:12px; margin-top:4px;"></div>
       </div>

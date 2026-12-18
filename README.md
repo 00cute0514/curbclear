@@ -7,6 +7,12 @@
 
 **CurbClear** is a browser-native multi-agent urban accessibility and step-free route co-planner conforming to the **Open Agentic Web MVP Profile 0.3** specification (`cognizant-ai-labs/agentic-web`).
 
+## Run a route audit
+
+Paste an Otari, OpenRouter or OpenAI key in the header and choose **Use key**. Open **Model settings** to change the model, select local Ollama or return to the local demo. The tab sends chat text, route results and public tool data directly to that provider. Reload the page to forget the key. Keep private details out of chat.
+
+Without a key, the default `browser://mock` router runs a scripted turn in the browser. It uses the published navigator instructions and site tools with the same route solver. It makes no external model request. Each peer lookup requires consent. You can decline, and signing a pass requires separate confirmation.
+
 ## Problem & Why Open Agentic Web
 
 Standard navigation apps reduce accessibility to a single wheelchair checkbox while requiring riders to upload sensitive disability and assistive-device details to centralized servers. CurbClear keeps all mobility profile data (chair width, maximum ramp slope, battery state of charge, curb lip limit, sensory noise ceiling, and personal notes) strictly inside browser-local `sly_data` (deny-by-default). Independent civic venues and transit operators publish static JSON agent networks and `nsdeploy-actions-v1` Action Bridges on their own websites—zero central broker, zero publisher LLM bill.

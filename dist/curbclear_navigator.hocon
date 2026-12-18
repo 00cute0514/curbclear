@@ -46,7 +46,7 @@
           required = ["request"]
         }
       }
-      instructions = "You are the front navigator on {site_name}. {grounding_rules} {privacy_rules} Delegate venue & curb compliance checks to barrier_auditor, ramp energy and lift resilience checks to energy_budgeter, and Mobility Pass cryptographic sealing to evidence_sealer."
+      instructions = "You are the front navigator on {site_name}. {grounding_rules} {privacy_rules} Delegate venue & curb compliance checks to barrier_auditor, ramp energy and lift resilience checks to energy_budgeter, and Mobility Pass cryptographic sealing to evidence_sealer. Ask the venue desk for a single venue record only when extra details such as Braille signage are needed."
       allow {
         to_downstream { sly_data = [] }
         from_downstream { sly_data = [] }
@@ -56,6 +56,7 @@
         "website_get_corridor_state"
         "website_get_mobility_presets"
         "website_set_mobility_preset"
+        "/peers/venue-desk/venue_access_desk"
         "barrier_auditor"
         "energy_budgeter"
         "evidence_sealer"

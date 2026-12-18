@@ -63,7 +63,7 @@ function showConfirmModal(proposal) {
     const dlg = $("confirmDialog");
     $("cfOrigin").textContent = proposal.origin;
     $("cfVersion").textContent = `v${proposal.expectedVersion}`;
-    $("cfRoute").textContent = proposal.routeName;
+    $("cfRoute").textContent = proposal.routeName + " (" + proposal.routeId + ")";
     $("cfMetrics").textContent = `${proposal.verdict} · ${proposal.peakGradePct}% grade · ${proposal.arrivalBatteryPct}% SOC`;
 
     const cleanup = (decision) => {
@@ -146,7 +146,9 @@ function syncProfileControlsFromState() {
 function updateInferenceBadge() {
   const st = engine.byokRouter.getPublicStatus();
   const pill = $("inferencePill");
-  pill.textContent = st.mode === "byok" ? `BYOK · ${st.model} (${st.keySuffix})` : "Zero-Key Local Engine";
+  pill.hidden = st.mode !== "byok";
+  $("keyForm").hidden = !pill.hidden;
+  pill.textContent = st.mode === "byok" ? `BYOK · ${st.model}` : "Zero-Key Local Engine";
   pill.classList.toggle("byok", st.mode === "byok");
   $("askModeBadge").textContent = st.mode === "byok" ? `BYOK: ${st.providerId.toUpperCase()}` : "ZERO-KEY LOCAL";
 }
@@ -301,7 +303,15 @@ async function runLocalWorkerEvaluation() {
 }
 
 async function runFullPeerAudit(query = "Find the safest step-free route matching my local mobility constraints.", { interactiveConsent = true } = {}) {
-  $("btnRunAudit").disabled = true;
+  if ($("btnRunAudit").disabled) return;
+  const controls = document.querySelectorAll(".workbench button:enabled, .workbench input:enabled, .topbar-controls :enabled");
+  controls.forEach((control) => { control.disabled = true; });
+  const output = $("assistantOutput");
+  if (!output.childElementCount) output.replaceChildren();
+  const reply = document.createElement("div");
+  reply.textContent = "Checking peer permissions and calculating routes...";
+  output.append(reply);
+  output.scrollTop = output.scrollHeight;
   $("btnRunAudit").textContent = "Auditing Peers...";
   try {
     const res = await engine.runPlanningWorkflow({
@@ -343,7 +353,14 @@ async function runFullPeerAudit(query = "Find the safest step-free route matchin
     }
 
     peerAuditCompleted = res.venuePeer.ok && res.transitPeer.ok;
-    $("assistantOutput").textContent = res.synthesis.text;
+    reply.textContent = res.synthesis.text;
+    if (res.sealResult) {
+      reply.textContent += res.sealResult.ok
+        ? "\nSigned Mobility Pass #" + res.sealResult.receipt.index + ". See Receipts for verification."
+        : "\nNo pass was signed.";
+    }
+    output.scrollTop = output.scrollHeight;
+    if (res.sealResult?.ok) await renderReceipts();
     $("liveBanner").className = state.liftOutages.length ? "status-banner outage" : peerAuditCompleted ? "status-banner verified" : "status-banner";
     $("liveBannerText").textContent = peerAuditCompleted
       ? `Multi-agent peer audit v${res.stateVersion} completed (${res.budgetsUsed.remoteCalls} MessageChannel bridges, 0 B sly_data leaked).`
@@ -351,8 +368,10 @@ async function runFullPeerAudit(query = "Find the safest step-free route matchin
 
     renderAllVisuals();
     return res;
+  } catch {
+    reply.textContent = "Route audit failed. Check your connection and try again.";
   } finally {
-    $("btnRunAudit").disabled = false;
+    controls.forEach((control) => { control.disabled = false; });
     $("btnRunAudit").textContent = "Run Multi-Agent Peer Audit";
   }
 }
@@ -486,9 +505,9 @@ async function handleNaturalLanguageQuery(queryText) {
     await registry.invoke("inject_lift_outage", { liftId: primaryLift, outage: true });
   }
 
-  await runFullPeerAudit(q, { interactiveConsent: true });
+  const plan = await runFullPeerAudit(q, { interactiveConsent: true });
 
-  if (low.includes("seal")) {
+  if (plan && !plan.sealResult && low.includes("seal")) {
     await triggerSealPass();
   }
 }
@@ -612,6 +631,21 @@ async function bootApp() {
     btn.addEventListener("click", () => loadArtifactPreview(btn.dataset.art));
   }
 
+  $("keyForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = $("quickKey");
+    try {
+      engine.byokRouter.saveProfile({ providerId: "zero_key", apiKey: input.value });
+      engine.syncPrivateVault(state.profile);
+      updateInferenceBadge();
+      input.value = "";
+    } catch {
+      input.setCustomValidity("Use an Otari, OpenRouter or OpenAI key, or select your provider in Model settings.");
+      input.reportValidity();
+    }
+  });
+  $("quickKey").addEventListener("input", (event) => event.target.setCustomValidity(""));
+
   // BYOK Settings Modal
   const syncByokInputs = (providerId) => {
     const spec = INFERENCE_PROVIDERS[providerId];
@@ -626,16 +660,23 @@ async function bootApp() {
     $("byokBaseUrl").value = p.baseUrl;
     $("byokModel").value = p.model;
     $("byokKey").value = p.apiKey;
+    $("quickKey").value = "";
     $("byokError").textContent = "";
     $("byokDialog").showModal();
   });
-  $("byokProvider").addEventListener("change", (e) => syncByokInputs(e.target.value));
+  $("byokProvider").addEventListener("change", (e) => {
+    $("byokKey").value = "";
+    syncByokInputs(e.target.value);
+  });
+  $("byokDialog").addEventListener("close", () => { $("byokKey").value = ""; });
+  $("byokKey").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("byokSave").click();
+  });
   $("byokClose").addEventListener("click", () => $("byokDialog").close());
   $("byokSave").addEventListener("click", () => {
     try {
       engine.byokRouter.saveProfile({
         providerId: $("byokProvider").value,
-        baseUrl: $("byokBaseUrl").value,
         model: $("byokModel").value,
         apiKey: $("byokKey").value,
       });
@@ -649,6 +690,7 @@ async function bootApp() {
   });
   $("byokDelete").addEventListener("click", () => {
     engine.byokRouter.deleteProfile();
+    engine.syncPrivateVault(state.profile);
     updateInferenceBadge();
     $("byokKey").value = "";
     $("byokProvider").value = "zero_key";

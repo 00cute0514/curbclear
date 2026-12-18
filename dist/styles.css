@@ -156,6 +156,25 @@ button, input, select {
   font-size: 12.5px;
 }
 
+#quickKey {
+  width: 140px;
+  height: 32px;
+  padding: 0 9px;
+  font-size: 12px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+}
+
+@media (max-width: 1160px) {
+  .brand-tag { display: none; }
+}
+@media (max-width: 940px) {
+  .topbar { flex-wrap: wrap; position: static; }
+  .corridor-select { max-width: 100%; }
+  .topbar-controls { min-width: 0; }
+}
+
 .status-pill {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -629,7 +648,16 @@ button, input, select {
   color: var(--cobalt);
 }
 
+.assistant-output > div + div {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
 .assistant-output {
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   background: #faf9f5;
   border: 1px solid var(--border);
   border-left: 3px solid var(--cobalt);

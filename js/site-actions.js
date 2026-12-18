@@ -37,7 +37,6 @@ export function registerActions(registry, state = createSiteState()) {
       if (!corridor) {
         return { ok: false, reason: `Unknown corridor "${id}".` };
       }
-      state.corridorId = id;
       return {
         ok: true,
         corridor,
